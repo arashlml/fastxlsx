@@ -104,7 +104,7 @@ func writeWorksheetXMLTokens(
 
 			switch cell.Kind() {
 
-			case CellString:
+			case CellString, CellTime:
 
 				if err := encoder.EncodeToken(stringCellStart); err != nil {
 					return err
@@ -114,7 +114,17 @@ func writeWorksheetXMLTokens(
 					return err
 				}
 
-				scratch = append(scratch, cell.String()...)
+				if cell.Kind() == CellTime {
+
+					scratch = cell.DateTime().AppendFormat(
+						scratch[:0],
+						"2006-01-02 15:04:05.000",
+					)
+
+				} else {
+
+					scratch = append(scratch[:0], cell.String()...)
+				}
 
 				if err := writeXMLText(
 					encoder,

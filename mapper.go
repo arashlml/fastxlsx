@@ -3,6 +3,7 @@ package xlsx
 import (
 	"fmt"
 	"reflect"
+	"time"
 )
 
 func cellFromValue(v reflect.Value) (Cell, error) {
@@ -15,6 +16,16 @@ func cellFromValue(v reflect.Value) (Cell, error) {
 		}
 
 		v = v.Elem()
+	}
+	if v.Type() == reflect.TypeFor[time.Time]() {
+
+		if v.CanAddr() && v.Addr().CanInterface() {
+			value := v.Addr().Interface().(*time.Time)
+
+			return DateTime(*value), nil
+		}
+
+		return DateTime(v.Interface().(time.Time)), nil
 	}
 
 	if !v.IsValid() {

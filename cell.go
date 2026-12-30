@@ -1,6 +1,9 @@
 package xlsx
 
-import "math"
+import (
+	"math"
+	"time"
+)
 
 type CellKind uint8
 
@@ -11,6 +14,7 @@ const (
 	CellUint
 	CellFloat
 	CellBool
+	CellTime
 )
 
 type Cell struct {
@@ -29,7 +33,16 @@ func String(value string) Cell {
 		text: value,
 	}
 }
+func DateTime(value time.Time) Cell {
+	return Cell{
+		kind: CellTime,
+		bits: uint64(value.UnixMilli()),
+	}
+}
 
+func (c Cell) DateTime() time.Time {
+	return time.UnixMilli(int64(c.bits)).UTC()
+}
 func Int(value int64) Cell {
 	return Cell{
 		kind: CellInt,
